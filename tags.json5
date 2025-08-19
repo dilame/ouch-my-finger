@@ -10,7 +10,11 @@
      * - `procedure`: for functions/procedures
      */
     class: {
-      // e.g. "schema.table": { tags: { foreignKey: "(attr) references tbl (attr)" } },
+      "ouch.b": {
+        tags: {
+          behavior: "+connection"
+        }
+      },
     },
   },
 }

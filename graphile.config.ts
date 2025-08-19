@@ -3,18 +3,25 @@ import { makePgService } from "@dataplan/pg/adaptors/pg";
 import { PostGraphileAmberPreset } from "postgraphile/presets/amber";
 import PersistedPlugin from "@grafserv/persisted";
 import { fileURLToPath } from "url";
+import { dirname } from "path";
 import { PgSimplifyInflectionPreset } from "@graphile/simplify-inflection";
+import { makePgSmartTagsFromFilePlugin } from "graphile-utils";
 
 const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+// For configuration file details, see: https://postgraphile.org/postgraphile/next/config
+
+const TagsFilePlugin = makePgSmartTagsFromFilePlugin(`${__dirname}/tags.json5`);
 
 // For configuration file details, see: https://postgraphile.org/postgraphile/next/config
 
 const preset: GraphileConfig.Preset = {
   extends: [PostGraphileAmberPreset, PgSimplifyInflectionPreset],
   schema: {
-    defaultBehavior: "-mutationField -queryField +connection",
+    defaultBehavior: "-mutationField -queryField",
   },
-  plugins: [PersistedPlugin.default],
+  plugins: [PersistedPlugin.default, TagsFilePlugin],
   pgServices: [
     makePgService({
       // Database connection string:
