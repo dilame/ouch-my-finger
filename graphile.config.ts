@@ -1,39 +1,20 @@
 import "graphile-config";
-
 import { makePgService } from "@dataplan/pg/adaptors/pg";
-import AmberPreset from "postgraphile/presets/amber";
-import { makeV4Preset } from "postgraphile/presets/v4";
-import { makePgSmartTagsFromFilePlugin } from "postgraphile/utils";
-import { PostGraphileConnectionFilterPreset } from "postgraphile-plugin-connection-filter";
-import { PgAggregatesPreset } from "@graphile/pg-aggregates";
-import { PgManyToManyPreset } from "@graphile-contrib/pg-many-to-many";
-// import { PgSimplifyInflectionPreset } from "@graphile/simplify-inflection";
+import { PostGraphileAmberPreset } from "postgraphile/presets/amber";
 import PersistedPlugin from "@grafserv/persisted";
-import { PgOmitArchivedPlugin } from "@graphile-contrib/pg-omit-archived";
-import { dirname } from "path";
 import { fileURLToPath } from "url";
+import { PgSimplifyInflectionPreset } from "@graphile/simplify-inflection";
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
 
 // For configuration file details, see: https://postgraphile.org/postgraphile/next/config
 
-const TagsFilePlugin = makePgSmartTagsFromFilePlugin(`${__dirname}/tags.json5`);
-
 const preset: GraphileConfig.Preset = {
-  extends: [
-    AmberPreset.default ?? AmberPreset,
-    makeV4Preset({
-      /* Enter your V4 options here */
-      graphiql: true,
-      graphiqlRoute: "/",
-    }),
-    PostGraphileConnectionFilterPreset,
-    PgManyToManyPreset,
-    PgAggregatesPreset,
-    // PgSimplifyInflectionPreset
-  ],
-  plugins: [PersistedPlugin.default, PgOmitArchivedPlugin, TagsFilePlugin],
+  extends: [PostGraphileAmberPreset, PgSimplifyInflectionPreset],
+  schema: {
+    defaultBehavior: "-mutationField -queryField +connection",
+  },
+  plugins: [PersistedPlugin.default],
   pgServices: [
     makePgService({
       // Database connection string:
